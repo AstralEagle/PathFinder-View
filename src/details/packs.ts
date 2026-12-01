@@ -7,6 +7,11 @@ import { cached, fetchJson } from '../sources/cache.ts';
 export const PF2FR_BASE =
   'https://raw.githubusercontent.com/pathfinder-fr/foundryvtt-pathfinder2-fr/master/babele/fr/';
 
+/** Page GitHub (lisible) du fichier d'une catégorie, pour citer la source d'une description. */
+export function pf2frPackUrl(pack: Pack): string {
+  return `https://github.com/pathfinder-fr/foundryvtt-pathfinder2-fr/blob/master/babele/fr/pf2e.${pack}.json`;
+}
+
 export type Pack =
   | 'feats-srd'
   | 'classfeatures'

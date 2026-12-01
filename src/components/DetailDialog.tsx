@@ -6,6 +6,7 @@ import { cleanEnrichers } from '../details/enrichers.ts';
 import type { DetailRequest } from '../details/DetailContext.ts';
 import { resolveDetail, SOURCE_LABELS, nameSource, type ResolvedDetail } from '../sources/chain.ts';
 import { traitFr } from '../sources/langFr.ts';
+import { loadStoredGroup } from '../sources/groupFile.ts';
 import { useTranslation } from '../sources/TranslationContext.ts';
 
 type Status = { kind: 'loading' } | { kind: 'done'; detail: ResolvedDetail } | { kind: 'error' };
@@ -110,6 +111,9 @@ export function DetailDialog({ request, onClose, onBack }: Props) {
 
   const d = status.kind === 'done' ? status.detail : null;
   const meta = d?.meta;
+  const descUrl =
+    d?.description?.url ??
+    (d?.description?.source === 'group' ? loadStoredGroup()?.url : undefined);
   const action = meta ? actionLabel(meta.actionType, meta.actions) : null;
   const traits = meta
     ? [...(meta.rarity ? [meta.rarity] : []), ...meta.traits].map((t) =>
@@ -238,8 +242,32 @@ export function DetailDialog({ request, onClose, onBack }: Props) {
 
       <p className="detail-source">
         {nameFrom && <>Nom : {SOURCE_LABELS[nameFrom]}. </>}
-        {d?.description && <>Description : {SOURCE_LABELS[d.description.source]}. </>}
-        {meta && <>Niveau et traits : {SOURCE_LABELS.foundry}. </>}
+        {d?.description && (
+          <>
+            Description :{' '}
+            {descUrl ? (
+              <a href={descUrl} target="_blank" rel="noreferrer">
+                {SOURCE_LABELS[d.description.source]}
+              </a>
+            ) : (
+              SOURCE_LABELS[d.description.source]
+            )}
+            .{' '}
+          </>
+        )}
+        {meta && (
+          <>
+            Niveau et traits :{' '}
+            {meta.url ? (
+              <a href={meta.url} target="_blank" rel="noreferrer">
+                {SOURCE_LABELS.foundry}
+              </a>
+            ) : (
+              SOURCE_LABELS.foundry
+            )}
+            .{' '}
+          </>
+        )}
         Voir aussi{' '}
         <a href={aon} target="_blank" rel="noreferrer">
           Archives of Nethys

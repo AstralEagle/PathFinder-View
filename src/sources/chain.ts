@@ -10,7 +10,7 @@
 import names from '../i18n/names.fr.json';
 import overrides from '../i18n/names.override.fr.json';
 import { createLookup, type Dictionary, type Lookup } from '../i18n/lookup.ts';
-import { findDetail, type DetailEntry, type DetailKind } from '../details/packs.ts';
+import { findDetail, pf2frPackUrl, type DetailEntry, type DetailKind } from '../details/packs.ts';
 import type { GroupData } from './groupFile.ts';
 import { termFr, type LangTable } from './langFr.ts';
 import { findFoundryItem, type FoundryItem } from './foundry.ts';
@@ -48,7 +48,8 @@ export function nameSource({ group, local, lang }: NameSources, en: string): Sou
 }
 
 export interface ResolvedDetail {
-  description: { html: string; source: SourceId; lang: 'fr' | 'en' } | null;
+  /** `url` : adresse où la description a été trouvée (absente pour le fichier du groupe). */
+  description: { html: string; source: SourceId; lang: 'fr' | 'en'; url?: string } | null;
   prereq: { values: string[]; lang: 'fr' | 'en' } | null;
   /** Champs de sort (Pathfinder-fr). */
   spell: Pick<DetailEntry, 'range' | 'area' | 'target'> | null;
@@ -75,9 +76,19 @@ export async function resolveDetail(
   const description = groupDesc
     ? { html: groupDesc, source: 'group' as const, lang: 'fr' as const }
     : pf2fr?.description
-      ? { html: pf2fr.description, source: 'pf2fr' as const, lang: 'fr' as const }
+      ? {
+          html: pf2fr.description,
+          source: 'pf2fr' as const,
+          lang: 'fr' as const,
+          url: pf2frPackUrl(pf2fr.pack),
+        }
       : meta?.description
-        ? { html: meta.description, source: 'foundry' as const, lang: 'en' as const }
+        ? {
+            html: meta.description,
+            source: 'foundry' as const,
+            lang: 'en' as const,
+            url: meta.url,
+          }
         : null;
 
   const prereq = pf2fr?.prereq.length

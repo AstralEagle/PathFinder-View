@@ -44,6 +44,8 @@ export interface FoundryItem {
   actions: number | null;
   prereq: string[];
   description: string;
+  /** Page GitHub du fichier de l'élément (ajoutée par findFoundryItem). */
+  url?: string;
 }
 
 type Obj = Record<string, unknown>;
@@ -123,11 +125,12 @@ export async function findFoundryItem(kind: DetailKind, en: string): Promise<Fou
   for (const folder of FOLDERS_BY_KIND[kind]) {
     const path = (await folderIndex(folder))[slug];
     if (!path) continue;
-    return cached(`foundry:item:${folder}/${path}`, async () => {
-      const { branch } = await repoInfo();
-      const url = `https://raw.githubusercontent.com/${REPO}/${encodeURIComponent(branch)}/packs/pf2e/${folder}/${path}`;
-      return parseFoundryItem(await fetchJson(url));
-    });
+    const { branch } = await repoInfo();
+    const file = `${encodeURIComponent(branch)}/packs/pf2e/${folder}/${path}`;
+    const item = await cached(`foundry:item:${folder}/${path}`, async () =>
+      parseFoundryItem(await fetchJson(`https://raw.githubusercontent.com/${REPO}/${file}`)),
+    );
+    return { ...item, url: `https://github.com/${REPO}/blob/${file}` };
   }
   return null;
 }
