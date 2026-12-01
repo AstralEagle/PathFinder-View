@@ -2,7 +2,15 @@ import type { Character } from '../pathbuilder/model.ts';
 import type { GameState } from '../game/state.ts';
 
 export type TabKey =
-  'combat' | 'actions' | 'skills' | 'feats' | 'inventory' | 'ammo' | 'spells' | 'identity';
+  | 'combat'
+  | 'actions'
+  | 'exploration'
+  | 'skills'
+  | 'feats'
+  | 'inventory'
+  | 'ammo'
+  | 'spells'
+  | 'identity';
 
 export interface TabDef {
   key: TabKey;
@@ -17,6 +25,7 @@ export function sheetTabs(c: Character, state?: GameState): TabDef[] {
   return [
     { key: 'combat', label: 'Combat' },
     { key: 'actions', label: 'Actions' },
+    { key: 'exploration', label: 'Exploration' },
     { key: 'skills', label: 'Compétences' },
     { key: 'feats', label: 'Dons et capacités' },
     { key: 'inventory', label: 'Inventaire' },

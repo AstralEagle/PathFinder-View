@@ -458,6 +458,67 @@ button.skill:focus-visible {
   opacity: 0.6;
 }
 
+.explo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.explo-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--parchment-dark);
+}
+
+.explo-list li.current {
+  background: #e8f1e9;
+  margin: 0 -0.5rem;
+  padding: 0.45rem 0.5rem;
+}
+
+.explo-list li.locked {
+  opacity: 0.6;
+}
+
+.explo-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.explo-main .name {
+  font-weight: 600;
+  align-self: flex-start;
+}
+
+.explo-summary {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.explo-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  font-size: 0.85rem;
+}
+
+.explo-skills .untrained {
+  color: var(--ink-soft);
+}
+
+.explo-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
 .skill.untrained {
   color: var(--ink-soft);
 }
@@ -1400,6 +1461,10 @@ body.no-scroll {
 
 .hp-btn.plus {
   background: var(--green);
+}
+
+.hp-btn.crit {
+  background: #9a6b12;
 }
 
 .hp-btn.temp {

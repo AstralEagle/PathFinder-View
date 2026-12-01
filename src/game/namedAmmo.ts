@@ -6,7 +6,10 @@ export interface NamedAmmo {
   name: string;
   /** true = dans le carquois ; false = tirée, pas encore récupérée. */
   held: boolean;
+  /** Touches simples (hors critiques). */
   hits: number;
+  /** Touches critiques ; absent dans les sauvegardes antérieures (= 0). */
+  crits?: number;
   misses: number;
   /** Note libre du joueur (histoire, effet, souvenir…). */
   note?: string;
@@ -37,17 +40,20 @@ export function addNamedAmmo(s: GameState, names: string[]): GameState {
   const added = names
     .map((n) => n.trim())
     .filter(Boolean)
-    .map((name) => ({ id: newAmmoId(), name, held: true, hits: 0, misses: 0 }));
+    .map((name) => ({ id: newAmmoId(), name, held: true, hits: 0, crits: 0, misses: 0 }));
   return touch(s, [...list(s), ...added]);
 }
 
-/** Tir : la munition quitte le carquois et son compteur de touches ou de ratés augmente. */
-export function fireNamedAmmo(s: GameState, id: string, hit: boolean): GameState {
+export type ShotOutcome = 'hit' | 'crit' | 'miss';
+
+/** Tir : la munition quitte le carquois et le compteur du résultat (touche, critique, raté) augmente. */
+export function fireNamedAmmo(s: GameState, id: string, outcome: ShotOutcome): GameState {
   return update(s, id, (a) => ({
     ...a,
     held: false,
-    hits: a.hits + (hit ? 1 : 0),
-    misses: a.misses + (hit ? 0 : 1),
+    hits: a.hits + (outcome === 'hit' ? 1 : 0),
+    crits: (a.crits ?? 0) + (outcome === 'crit' ? 1 : 0),
+    misses: a.misses + (outcome === 'miss' ? 1 : 0),
   }));
 }
 
@@ -88,10 +94,10 @@ export function removeNamedAmmo(s: GameState, id: string): GameState {
 export function adjustNamedAmmo(
   s: GameState,
   id: string,
-  field: 'hits' | 'misses',
+  field: 'hits' | 'crits' | 'misses',
   delta: number,
 ): GameState {
-  return update(s, id, (a) => ({ ...a, [field]: Math.max(0, a[field] + delta) }));
+  return update(s, id, (a) => ({ ...a, [field]: Math.max(0, (a[field] ?? 0) + delta) }));
 }
 
 export function namedAmmoSummary(s: GameState) {
@@ -100,6 +106,7 @@ export function namedAmmoSummary(s: GameState) {
     total: all.length,
     held: all.filter((a) => a.held).length,
     hits: all.reduce((n, a) => n + a.hits, 0),
+    crits: all.reduce((n, a) => n + (a.crits ?? 0), 0),
     misses: all.reduce((n, a) => n + a.misses, 0),
   };
 }

@@ -22,15 +22,17 @@ const [a, b] = base.namedAmmo!;
 describe('munitions nommées', () => {
   it('ajoute les noms non vides, dans le carquois', () => {
     expect(base.namedAmmo).toHaveLength(2);
-    expect(a).toMatchObject({ name: 'Aiguille', held: true, hits: 0, misses: 0 });
+    expect(a).toMatchObject({ name: 'Aiguille', held: true, hits: 0, crits: 0, misses: 0 });
   });
 
-  it('un tir sort la munition du carquois et compte touche ou raté', () => {
-    let s = fireNamedAmmo(base, a!.id, true);
-    s = fireNamedAmmo(s, b!.id, false);
-    expect(s.namedAmmo![0]).toMatchObject({ held: false, hits: 1, misses: 0 });
-    expect(s.namedAmmo![1]).toMatchObject({ held: false, hits: 0, misses: 1 });
-    expect(namedAmmoSummary(s)).toEqual({ total: 2, held: 0, hits: 1, misses: 1 });
+  it('un tir sort la munition du carquois et compte touche, critique ou raté', () => {
+    let s = fireNamedAmmo(base, a!.id, 'hit');
+    s = fireNamedAmmo(s, b!.id, 'miss');
+    expect(s.namedAmmo![0]).toMatchObject({ held: false, hits: 1, crits: 0, misses: 0 });
+    expect(s.namedAmmo![1]).toMatchObject({ held: false, hits: 0, crits: 0, misses: 1 });
+    s = fireNamedAmmo(recoverNamedAmmo(s, a!.id), a!.id, 'crit');
+    expect(s.namedAmmo![0]).toMatchObject({ held: false, hits: 1, crits: 1, misses: 0 });
+    expect(namedAmmoSummary(s)).toEqual({ total: 2, held: 0, hits: 1, crits: 1, misses: 1 });
 
     s = recoverNamedAmmo(s, a!.id);
     expect(s.namedAmmo![0]!.held).toBe(true);
@@ -55,8 +57,27 @@ describe('munitions nommées', () => {
     expect(s.namedAmmo![0]).not.toHaveProperty('note');
   });
 
+  it('garde les munitions d’une ancienne sauvegarde sans compteur de critiques', () => {
+    const old = {
+      ...base,
+      namedAmmo: [{ id: 'x', name: 'Vieille', held: true, hits: 3, misses: 2, note: 'Souvenir' }],
+    };
+    expect(namedAmmoSummary(old)).toMatchObject({ hits: 3, crits: 0, misses: 2 });
+    const s = fireNamedAmmo(old, 'x', 'crit');
+    expect(s.namedAmmo![0]).toEqual({
+      id: 'x',
+      name: 'Vieille',
+      held: false,
+      hits: 3,
+      crits: 1,
+      misses: 2,
+      note: 'Souvenir',
+    });
+    expect(adjustNamedAmmo(old, 'x', 'crits', -1).namedAmmo![0]!.crits).toBe(0);
+  });
+
   it('survit à un ré-import du personnage', () => {
-    const s = fireNamedAmmo(base, a!.id, true);
+    const s = fireNamedAmmo(base, a!.id, 'hit');
     expect(reconcile(s, r.character).namedAmmo).toEqual(s.namedAmmo);
   });
 });

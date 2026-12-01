@@ -5,6 +5,7 @@ import { CombatTab } from './tabs/CombatTab.tsx';
 import { SkillsTab } from './tabs/SkillsTab.tsx';
 import { ActionsTab } from './tabs/ActionsTab.tsx';
 import { NamedAmmoTab } from './tabs/NamedAmmoTab.tsx';
+import { ExplorationTab } from './tabs/ExplorationTab.tsx';
 import { FeatsTab } from './tabs/FeatsTab.tsx';
 import { InventoryTab } from './tabs/InventoryTab.tsx';
 import { SpellsTab } from './tabs/SpellsTab.tsx';
@@ -48,6 +49,9 @@ export function Sheet({ character: c, state, onStateChange, tab, onTabChange }: 
       <div className="tab-panel">
         {current === 'combat' && <CombatTab c={c} state={state} onChange={onStateChange} />}
         {current === 'actions' && <ActionsTab c={c} />}
+        {current === 'exploration' && (
+          <ExplorationTab c={c} state={state} onChange={onStateChange} />
+        )}
         {current === 'skills' && <SkillsTab c={c} />}
         {current === 'feats' && <FeatsTab c={c} />}
         {current === 'inventory' && <InventoryTab c={c} state={state} onChange={onStateChange} />}

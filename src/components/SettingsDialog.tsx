@@ -162,7 +162,8 @@ export function SettingsDialog({
             <span>
               Onglet « Munitions nommées »
               <span className="radio-hint">
-                Suivre chaque munition baptisée : dans le carquois ou tirée, touches et ratés.
+                Suivre chaque munition baptisée : dans le carquois ou tirée, touches, critiques et
+                ratés.
               </span>
             </span>
           </label>

@@ -57,6 +57,22 @@ function AmmoRow({
             +
           </button>
         </span>
+        <span className="ammo-adjust" aria-label="Critiques">
+          💥
+          <button
+            type="button"
+            onClick={() => onChange(adjustNamedAmmo(state, ammo.id, 'crits', -1))}
+          >
+            −
+          </button>
+          <strong>{ammo.crits ?? 0}</strong>
+          <button
+            type="button"
+            onClick={() => onChange(adjustNamedAmmo(state, ammo.id, 'crits', 1))}
+          >
+            +
+          </button>
+        </span>
         <span className="ammo-adjust" aria-label="Ratés">
           ✗
           <button
@@ -95,7 +111,8 @@ function AmmoRow({
           {ammo.name}
         </strong>
         <span className="ammo-stats">
-          {ammo.held ? 'Dans le carquois' : 'Tiré'} · 🎯 {ammo.hits} · ✗ {ammo.misses}
+          {ammo.held ? 'Dans le carquois' : 'Tiré'} · 🎯 {ammo.hits} · 💥 {ammo.crits ?? 0} · ✗{' '}
+          {ammo.misses}
         </span>
         {ammo.note && (
           <span className="ammo-note" title={ammo.note}>
@@ -108,14 +125,21 @@ function AmmoRow({
           <button
             type="button"
             className="hp-btn plus"
-            onClick={() => onChange(fireNamedAmmo(state, ammo.id, true))}
+            onClick={() => onChange(fireNamedAmmo(state, ammo.id, 'hit'))}
           >
             Touché
           </button>
           <button
             type="button"
+            className="hp-btn crit"
+            onClick={() => onChange(fireNamedAmmo(state, ammo.id, 'crit'))}
+          >
+            Critique
+          </button>
+          <button
+            type="button"
             className="hp-btn minus"
-            onClick={() => onChange(fireNamedAmmo(state, ammo.id, false))}
+            onClick={() => onChange(fireNamedAmmo(state, ammo.id, 'miss'))}
           >
             Raté
           </button>
@@ -155,8 +179,8 @@ export function NamedAmmoTab({ state, onChange }: Props) {
 
         {ammo.length > 0 && (
           <p className="ammo-summary">
-            <strong>{sum.held}</strong> / {sum.total} dans le carquois · 🎯 {sum.hits} touche(s) · ✗{' '}
-            {sum.misses} raté(s)
+            <strong>{sum.held}</strong> / {sum.total} dans le carquois · 🎯 {sum.hits} touche(s) ·
+            💥 {sum.crits} critique(s) · ✗ {sum.misses} raté(s)
           </p>
         )}
 

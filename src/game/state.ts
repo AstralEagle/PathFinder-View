@@ -16,6 +16,8 @@ export interface GameState {
   namedAmmoEnabled?: boolean;
   /** Munitions nommées par le joueur (ex. carreaux baptisés). */
   namedAmmo?: NamedAmmo[];
+  /** Activité d'exploration en cours (nom anglais, ex. « Search »). */
+  explorationActivity?: string;
   updatedAt: string;
 }
 

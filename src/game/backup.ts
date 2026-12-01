@@ -71,6 +71,7 @@ function restoreAmmo(v: unknown): NamedAmmo[] {
       name: a.name.trim(),
       held: a.held !== false,
       hits: Math.max(0, Math.trunc(num(a.hits, 0))),
+      crits: Math.max(0, Math.trunc(num(a.crits, 0))),
       misses: Math.max(0, Math.trunc(num(a.misses, 0))),
     };
     if (typeof a.note === 'string' && a.note.trim()) ammo.note = a.note.trim();
@@ -102,6 +103,9 @@ export function restoreState(data: unknown, c: Character): GameState | null {
     namedAmmo: restoreAmmo(data.namedAmmo),
     updatedAt: base.updatedAt,
   };
+  if (typeof data.explorationActivity === 'string' && data.explorationActivity) {
+    state.explorationActivity = data.explorationActivity;
+  }
   return reconcile(state, c);
 }
 

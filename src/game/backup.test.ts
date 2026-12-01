@@ -22,7 +22,7 @@ function playedStore() {
   s = applyDamage(s, 10);
   s = setHeroPoints(s, 3);
   s = addNamedAmmo(s, ['Aiguille']);
-  s = fireNamedAmmo(s, s.namedAmmo![0]!.id, true);
+  s = fireNamedAmmo(s, s.namedAmmo![0]!.id, 'hit');
   s = setNamedAmmoNote(s, s.namedAmmo![0]!.id, 'Os de dragon');
   s = { ...s, namedAmmoEnabled: true };
   return updateState(added.store, added.id, s);
@@ -58,7 +58,9 @@ describe('import', () => {
       hp: { current: 36, temp: 0 },
       heroPoints: 3,
       namedAmmoEnabled: true,
-      namedAmmo: [{ name: 'Aiguille', held: false, hits: 1, misses: 0, note: 'Os de dragon' }],
+      namedAmmo: [
+        { name: 'Aiguille', held: false, hits: 1, crits: 0, misses: 0, note: 'Os de dragon' },
+      ],
     });
     expect(res.localNames).toEqual({ Common: 'Commun' });
   });
