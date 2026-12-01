@@ -6,6 +6,7 @@ import { SkillsTab } from './tabs/SkillsTab.tsx';
 import { ActionsTab } from './tabs/ActionsTab.tsx';
 import { NamedAmmoTab } from './tabs/NamedAmmoTab.tsx';
 import { ExplorationTab } from './tabs/ExplorationTab.tsx';
+import { NotesTab } from './tabs/NotesTab.tsx';
 import { FeatsTab } from './tabs/FeatsTab.tsx';
 import { InventoryTab } from './tabs/InventoryTab.tsx';
 import { SpellsTab } from './tabs/SpellsTab.tsx';
@@ -57,6 +58,7 @@ export function Sheet({ character: c, state, onStateChange, tab, onTabChange }: 
         {current === 'inventory' && <InventoryTab c={c} state={state} onChange={onStateChange} />}
         {current === 'ammo' && <NamedAmmoTab state={state} onChange={onStateChange} />}
         {current === 'spells' && <SpellsTab />}
+        {current === 'notes' && <NotesTab state={state} onChange={onStateChange} />}
         {current === 'identity' && <IdentityTab c={c} />}
       </div>
 

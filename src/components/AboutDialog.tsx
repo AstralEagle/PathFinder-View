@@ -38,6 +38,17 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
             .
           </li>
           <li>Personnages : export JSON de Pathbuilder 2e.</li>
+          <li>
+            Icônes :{' '}
+            <a href="https://game-icons.net" target="_blank" rel="noreferrer">
+              game-icons.net
+            </a>{' '}
+            (Lorc, Delapouite et contributeurs), licence{' '}
+            <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
+              CC BY 3.0
+            </a>
+            , via react-icons.
+          </li>
         </ul>
       </div>
     </Modal>

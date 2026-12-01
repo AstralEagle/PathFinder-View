@@ -51,6 +51,9 @@ export function CombatTab({ c, state, onChange }: Props) {
         <div className="stats">
           <Stat label="CA" value={String(armorClass(c))} />
           <Stat label="PV max" value={String(maxHp(c))} />
+        </div>
+        {/* Les jets de sauvegarde commencent toujours sur une nouvelle ligne. */}
+        <div className="stats stats-next">
           {SAVES.map((s) => {
             const r = save(c, s.key);
             return (

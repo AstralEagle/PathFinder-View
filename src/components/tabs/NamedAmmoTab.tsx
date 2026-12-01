@@ -1,4 +1,10 @@
 import { useState } from 'react';
+import type { IconType } from 'react-icons';
+import {
+  GiArcheryTarget as HitIcon,
+  GiArrowDunk as MissIcon,
+  GiSpikyExplosion as CritIcon,
+} from 'react-icons/gi';
 import type { GameState } from '../../game/state.ts';
 import {
   addNamedAmmo,
@@ -11,7 +17,24 @@ import {
   renameNamedAmmo,
   setNamedAmmoNote,
   type NamedAmmo,
+  type ShotOutcome,
 } from '../../game/namedAmmo.ts';
+
+/** Boutons de tir : icône sur mobile, texte sur grand écran (voir .shot-icon / .shot-label). */
+const SHOTS: { outcome: ShotOutcome; label: string; Icon: IconType; className: string }[] = [
+  { outcome: 'hit', label: 'Touché', Icon: HitIcon, className: 'plus' },
+  { outcome: 'crit', label: 'Critique', Icon: CritIcon, className: 'crit' },
+  { outcome: 'miss', label: 'Raté', Icon: MissIcon, className: 'minus' },
+];
+
+/** Icône de compteur (touches, critiques, ratés), alignée sur le texte. */
+function Count({ Icon, label, n }: { Icon: IconType; label: string; n: number }) {
+  return (
+    <span className="ammo-count" title={label}>
+      <Icon aria-hidden="true" /> {n}
+    </span>
+  );
+}
 
 interface Props {
   state: GameState;
@@ -42,7 +65,7 @@ function AmmoRow({
           />
         </div>
         <span className="ammo-adjust" aria-label="Touches">
-          🎯
+          <HitIcon aria-hidden="true" />
           <button
             type="button"
             onClick={() => onChange(adjustNamedAmmo(state, ammo.id, 'hits', -1))}
@@ -58,7 +81,7 @@ function AmmoRow({
           </button>
         </span>
         <span className="ammo-adjust" aria-label="Critiques">
-          💥
+          <CritIcon aria-hidden="true" />
           <button
             type="button"
             onClick={() => onChange(adjustNamedAmmo(state, ammo.id, 'crits', -1))}
@@ -74,7 +97,7 @@ function AmmoRow({
           </button>
         </span>
         <span className="ammo-adjust" aria-label="Ratés">
-          ✗
+          <MissIcon aria-hidden="true" />
           <button
             type="button"
             onClick={() => onChange(adjustNamedAmmo(state, ammo.id, 'misses', -1))}
@@ -111,8 +134,10 @@ function AmmoRow({
           {ammo.name}
         </strong>
         <span className="ammo-stats">
-          {ammo.held ? 'Dans le carquois' : 'Tiré'} · 🎯 {ammo.hits} · 💥 {ammo.crits ?? 0} · ✗{' '}
-          {ammo.misses}
+          {ammo.held ? 'Dans le carquois' : 'Tiré'} ·{' '}
+          <Count Icon={HitIcon} label="Touches" n={ammo.hits} /> ·{' '}
+          <Count Icon={CritIcon} label="Critiques" n={ammo.crits ?? 0} /> ·{' '}
+          <Count Icon={MissIcon} label="Ratés" n={ammo.misses} />
         </span>
         {ammo.note && (
           <span className="ammo-note" title={ammo.note}>
@@ -122,27 +147,19 @@ function AmmoRow({
       </div>
       {ammo.held ? (
         <span className="ammo-actions">
-          <button
-            type="button"
-            className="hp-btn plus"
-            onClick={() => onChange(fireNamedAmmo(state, ammo.id, 'hit'))}
-          >
-            Touché
-          </button>
-          <button
-            type="button"
-            className="hp-btn crit"
-            onClick={() => onChange(fireNamedAmmo(state, ammo.id, 'crit'))}
-          >
-            Critique
-          </button>
-          <button
-            type="button"
-            className="hp-btn minus"
-            onClick={() => onChange(fireNamedAmmo(state, ammo.id, 'miss'))}
-          >
-            Raté
-          </button>
+          {SHOTS.map((s) => (
+            <button
+              key={s.outcome}
+              type="button"
+              className={`hp-btn ${s.className}`}
+              aria-label={s.label}
+              title={s.label}
+              onClick={() => onChange(fireNamedAmmo(state, ammo.id, s.outcome))}
+            >
+              <s.Icon className="shot-icon" aria-hidden="true" />
+              <span className="shot-label">{s.label}</span>
+            </button>
+          ))}
         </span>
       ) : (
         <button
@@ -179,8 +196,10 @@ export function NamedAmmoTab({ state, onChange }: Props) {
 
         {ammo.length > 0 && (
           <p className="ammo-summary">
-            <strong>{sum.held}</strong> / {sum.total} dans le carquois · 🎯 {sum.hits} touche(s) ·
-            💥 {sum.crits} critique(s) · ✗ {sum.misses} raté(s)
+            <strong>{sum.held}</strong> / {sum.total} dans le carquois ·{' '}
+            <Count Icon={HitIcon} label="Touches" n={sum.hits} /> touche(s) ·{' '}
+            <Count Icon={CritIcon} label="Critiques" n={sum.crits} /> critique(s) ·{' '}
+            <Count Icon={MissIcon} label="Ratés" n={sum.misses} /> raté(s)
           </p>
         )}
 

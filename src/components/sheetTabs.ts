@@ -10,6 +10,7 @@ export type TabKey =
   | 'inventory'
   | 'ammo'
   | 'spells'
+  | 'notes'
   | 'identity';
 
 export interface TabDef {
@@ -31,6 +32,7 @@ export function sheetTabs(c: Character, state?: GameState): TabDef[] {
     { key: 'inventory', label: 'Inventaire' },
     ...(state?.namedAmmoEnabled ? [{ key: 'ammo' as const, label: 'Munitions nommées' }] : []),
     ...(c.spellCasters.length > 0 ? [{ key: 'spells' as const, label: 'Sorts' }] : []),
+    { key: 'notes', label: 'Notes' },
     { key: 'identity', label: 'Identité' },
   ];
 }

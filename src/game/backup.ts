@@ -5,7 +5,10 @@
  * Un fichier peut contenir un personnage (objet) ou plusieurs (tableau).
  * Un export Pathbuilder ordinaire reste importable : il n'a simplement pas de bloc « pf2Viewer ».
  */
-import type { Character } from '../pathbuilder/model.ts';
+import type { Character, Money } from '../pathbuilder/model.ts';
+import type { AddedItem, ItemOverride } from './items.ts';
+import { cleanMoney } from './money.ts';
+import { isNoteCategory, type Note } from './notes.ts';
 import { parsePathbuilder } from '../pathbuilder/parse.ts';
 import type { Dictionary } from '../i18n/lookup.ts';
 import type { StoredCharacter, Store } from './roster.ts';
@@ -79,6 +82,69 @@ function restoreAmmo(v: unknown): NamedAmmo[] {
   });
 }
 
+function restoreMoney(v: Obj): Money {
+  return cleanMoney({ cp: num(v.cp, 0), sp: num(v.sp, 0), gp: num(v.gp, 0), pp: num(v.pp, 0) });
+}
+
+function restoreAddedItems(v: unknown): AddedItem[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((a) => {
+    if (!isObj(a) || typeof a.name !== 'string' || !a.name.trim()) return [];
+    const item: AddedItem = {
+      id:
+        typeof a.id === 'string' && a.id
+          ? a.id
+          : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      name: a.name.trim(),
+      qty: Math.max(0, Math.trunc(num(a.qty, 1))),
+      containerId: typeof a.containerId === 'string' && a.containerId ? a.containerId : null,
+    };
+    if (typeof a.en === 'string' && a.en.trim()) item.en = a.en.trim();
+    if (typeof a.note === 'string' && a.note.trim()) item.note = a.note.trim();
+    return [item];
+  });
+}
+
+function restoreOverrides(v: unknown): Record<string, ItemOverride> | null {
+  if (!isObj(v)) return null;
+  const out: Record<string, ItemOverride> = {};
+  for (const [k, o] of Object.entries(v)) {
+    if (!isObj(o)) continue;
+    const next: ItemOverride = {};
+    if (typeof o.qty === 'number' && Number.isFinite(o.qty))
+      next.qty = Math.max(0, Math.trunc(o.qty));
+    if (o.hidden === true) next.hidden = true;
+    if (next.qty !== undefined || next.hidden) out[k] = next;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function restoreNotes(v: unknown): Note[] {
+  if (!Array.isArray(v)) return [];
+  const now = new Date().toISOString();
+  const date = (d: unknown) => (typeof d === 'string' && !Number.isNaN(Date.parse(d)) ? d : now);
+  return v.flatMap((n) => {
+    if (!isObj(n)) return [];
+    const title = typeof n.title === 'string' ? n.title.trim() : '';
+    const body = typeof n.body === 'string' ? n.body : '';
+    if (!title && !body.trim()) return [];
+    const createdAt = date(n.createdAt);
+    return [
+      {
+        id:
+          typeof n.id === 'string' && n.id
+            ? n.id
+            : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+        title,
+        body,
+        category: isNoteCategory(n.category) ? n.category : 'misc',
+        createdAt,
+        updatedAt: typeof n.updatedAt === 'string' ? date(n.updatedAt) : createdAt,
+      },
+    ];
+  });
+}
+
 function numberRecord(v: unknown): Record<string, number> | null {
   if (!isObj(v)) return null;
   const out: Record<string, number> = {};
@@ -106,6 +172,16 @@ export function restoreState(data: unknown, c: Character): GameState | null {
   if (typeof data.explorationActivity === 'string' && data.explorationActivity) {
     state.explorationActivity = data.explorationActivity;
   }
+  if (isObj(data.money)) {
+    state.money = restoreMoney(data.money);
+    state.moneyBase = isObj(data.moneyBase) ? restoreMoney(data.moneyBase) : cleanMoney(c.money);
+  }
+  const added = restoreAddedItems(data.addedItems);
+  if (added.length) state.addedItems = added;
+  const overrides = restoreOverrides(data.itemOverrides);
+  if (overrides) state.itemOverrides = overrides;
+  const notes = restoreNotes(data.notes);
+  if (notes.length) state.notes = notes;
   return reconcile(state, c);
 }
 

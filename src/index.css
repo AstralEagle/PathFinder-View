@@ -318,10 +318,21 @@ button {
 
 /* --- Statistiques --- */
 
+/* Cases de même largeur, centrées dans la section ; elles rétrécissent un peu sur petit écran. */
 .stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
+}
+
+.stats > .stat {
+  flex: 0 1 7rem;
+  min-width: 5.5rem;
+}
+
+.stats-next {
+  margin-top: 0.5rem;
 }
 
 .stat {
@@ -645,6 +656,258 @@ button.skill:focus-visible {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 600;
+}
+
+/* --- Inventaire : argent et ajout d'objets --- */
+
+.money-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.money-actions > button {
+  flex: 1 1 0;
+  min-height: 44px;
+}
+
+.money-form h4 {
+  margin: 0.75rem 0 0.5rem;
+}
+
+.money-inputs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.money-inputs label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.money-inputs input,
+.field input,
+.field select,
+.add-options input,
+.add-options select,
+.added-fields input,
+.added-fields select,
+.added-fields textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  background: #fff;
+  border: 1px solid var(--parchment-dark);
+  border-radius: 6px;
+}
+
+.money-inputs input {
+  text-align: center;
+}
+
+.field input,
+.field select {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.form-actions > button {
+  flex: 1 1 0;
+  min-height: 44px;
+}
+
+.add-options {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.add-options label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.add-options label:first-child {
+  flex: 0 0 6rem;
+}
+
+.add-options label:nth-child(2) {
+  flex: 1 1 auto;
+}
+
+.search-hits {
+  margin-bottom: 0.75rem;
+}
+
+.search-hits .secondary {
+  flex-shrink: 0;
+  padding: 0.25rem 0.75rem;
+}
+
+.detail-notice.ok {
+  background: #d7ead9;
+  border-left-color: var(--green);
+}
+
+.item.added .stepper,
+.item .stepper {
+  flex-shrink: 0;
+}
+
+.added-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.added-name {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.item.editing {
+  flex-wrap: wrap;
+}
+
+.added-fields {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.added-fields textarea {
+  min-height: 40px;
+  resize: vertical;
+}
+
+.hidden-items {
+  opacity: 0.75;
+}
+
+/* --- Notes de campagne --- */
+
+.note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.note-editor input,
+.note-editor select,
+.note-editor textarea,
+.note-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  background: #fff;
+  border: 1px solid var(--parchment-dark);
+  border-radius: 6px;
+}
+
+.note-editor textarea {
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.6rem 0;
+}
+
+.chip {
+  min-height: 36px;
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  background: #fff;
+  color: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 999px;
+}
+
+.chip.active {
+  background: var(--green);
+  color: var(--parchment);
+}
+
+.notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.note {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--parchment-dark);
+}
+
+.note:last-child {
+  border-bottom: none;
+}
+
+.note-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.note-date {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.note-title {
+  margin: 0.35rem 0 0.2rem;
+}
+
+.note-body {
+  margin: 0.25rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.note-body.clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+}
+
+.note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.link-button.danger {
+  color: var(--red);
 }
 
 /* --- Noms traduits --- */
@@ -1605,7 +1868,38 @@ body.no-scroll {
   font-size: 1.2rem;
 }
 
+/* Boutons de tir des munitions nommées : icône seule sur mobile. */
+.shot-icon {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0 auto;
+}
+
+.ammo-count {
+  white-space: nowrap;
+}
+
+.ammo-count svg,
+.ammo-adjust > svg {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+}
+
+.shot-label {
+  display: none;
+}
+
 @media (min-width: 48rem) {
+  .shot-icon {
+    display: none;
+  }
+
+  .shot-label {
+    display: inline;
+  }
+
   .tab-panel {
     columns: 2;
     column-gap: 0.75rem;

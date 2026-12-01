@@ -106,6 +106,48 @@ function loadPack(pack: Pack): Promise<Record<string, DetailEntry>> {
   );
 }
 
+/** Minuscules sans accents ni apostrophes typographiques, pour comparer des noms. */
+export function normalizeName(s: string): string {
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘]/g, "'").trim();
+}
+
+export interface ItemSearchHit {
+  en: string;
+  fr: string;
+}
+
+/**
+ * Recherche dans les objets de Pathfinder-fr, par nom français ou anglais.
+ * Tous les mots doivent apparaître ; les noms qui commencent par la recherche passent devant.
+ */
+export function searchItemIndex(
+  index: Record<string, Pick<DetailEntry, 'id' | 'name'>>,
+  query: string,
+  limit = 20,
+): ItemSearchHit[] {
+  const words = normalizeName(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const q = words.join(' ');
+  const hits: { hit: ItemSearchHit; rank: number }[] = [];
+  for (const e of Object.values(index)) {
+    const fr = normalizeName(e.name);
+    const en = normalizeName(e.id);
+    const text = `${fr} ${en}`;
+    if (!words.every((w) => text.includes(w))) continue;
+    const rank = fr.startsWith(q) || en.startsWith(q) ? 0 : 1;
+    hits.push({ hit: { en: e.id, fr: e.name }, rank });
+  }
+  return hits
+    .sort((a, b) => a.rank - b.rank || a.hit.fr.localeCompare(b.hit.fr, 'fr'))
+    .slice(0, limit)
+    .map((h) => h.hit);
+}
+
+/** Recherche d'objets (télécharge la liste au premier appel ; erreur si hors-ligne sans cache). */
+export async function searchItems(query: string, limit = 20): Promise<ItemSearchHit[]> {
+  return searchItemIndex(await loadPack('equipment-srd'), query, limit);
+}
+
 /**
  * Cherche le détail d'un élément par son nom anglais.
  * Renvoie null s'il n'existe dans aucune catégorie ; lève une erreur si le réseau échoue.

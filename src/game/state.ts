@@ -1,6 +1,9 @@
-import type { Character, EquipmentItem } from '../pathbuilder/model.ts';
+import type { Character, EquipmentItem, Money } from '../pathbuilder/model.ts';
 import { maxHp } from '../rules/character.ts';
 import type { NamedAmmo } from './namedAmmo.ts';
+import { reconcileItems, type AddedItem, type ItemOverride } from './items.ts';
+import { reconcileMoney } from './money.ts';
+import type { Note } from './notes.ts';
 
 /** État de jeu modifié en partie. Le build Pathbuilder, lui, reste en lecture seule. */
 export interface GameState {
@@ -18,6 +21,16 @@ export interface GameState {
   namedAmmo?: NamedAmmo[];
   /** Activité d'exploration en cours (nom anglais, ex. « Search »). */
   explorationActivity?: string;
+  /** Argent suivi dans l'appli (absent : celui de Pathbuilder). */
+  money?: Money;
+  /** Argent de Pathbuilder au moment où `money` a été modifié (détecte un changement au ré-import). */
+  moneyBase?: Money;
+  /** Objets ajoutés dans l'appli (existants ou perso). */
+  addedItems?: AddedItem[];
+  /** Objets de Pathbuilder masqués ou dont la quantité a changé (clé : voir itemKey). */
+  itemOverrides?: Record<string, ItemOverride>;
+  /** Notes de campagne du joueur. */
+  notes?: Note[];
   updatedAt: string;
 }
 
@@ -101,7 +114,9 @@ export function adjustConsumable(s: GameState, name: string, delta: number): Gam
 /**
  * Après un ré-import : garde l'état de jeu, mais recadre ce qui n'est plus valide.
  * - PV actuels plafonnés au nouveau max ;
- * - consommables disparus retirés, nouveaux consommables ajoutés avec leur quantité d'origine.
+ * - consommables disparus retirés, nouveaux consommables ajoutés avec leur quantité d'origine ;
+ * - argent : celui de Pathbuilder l'emporte s'il a changé ;
+ * - objets : modifications d'objets disparus oubliées, contenants disparus vidés.
  */
 export function reconcile(s: GameState, c: Character): GameState {
   const max = maxHp(c);
@@ -110,7 +125,7 @@ export function reconcile(s: GameState, c: Character): GameState {
     consumables[item.name] = s.consumables[item.name] ?? item.qty;
   }
   return touch({
-    ...s,
+    ...reconcileItems(reconcileMoney(s, c), c),
     hp: { current: clampInt(s.hp.current, 0, max), temp: clampInt(s.hp.temp, 0) },
     heroPoints: clampInt(s.heroPoints, 0, MAX_HERO_POINTS),
     consumables,
