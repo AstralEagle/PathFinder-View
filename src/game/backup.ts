@@ -9,6 +9,8 @@ import type { Character, Money } from '../pathbuilder/model.ts';
 import type { AddedItem, ItemOverride } from './items.ts';
 import { cleanMoney } from './money.ts';
 import { isNoteCategory, type Note } from './notes.ts';
+import { CONDITION_BY_KEY, type ActiveCondition } from '../rules/conditions.ts';
+import type { Affliction } from './conditions.ts';
 import { parsePathbuilder } from '../pathbuilder/parse.ts';
 import type { Dictionary } from '../i18n/lookup.ts';
 import type { StoredCharacter, Store } from './roster.ts';
@@ -119,6 +121,39 @@ function restoreOverrides(v: unknown): Record<string, ItemOverride> | null {
   return Object.keys(out).length ? out : null;
 }
 
+function restoreConditions(v: unknown): ActiveCondition[] {
+  if (!Array.isArray(v)) return [];
+  const seen = new Set<string>();
+  return v.flatMap((c) => {
+    if (!isObj(c) || typeof c.key !== 'string') return [];
+    const def = CONDITION_BY_KEY[c.key];
+    if (!def || seen.has(c.key)) return [];
+    seen.add(c.key);
+    const out: ActiveCondition = { key: c.key };
+    if (def.valued) out.value = Math.min(9, Math.max(1, Math.trunc(num(c.value, 1))));
+    if (typeof c.note === 'string' && c.note.trim()) out.note = c.note.trim();
+    return [out];
+  });
+}
+
+function restoreAfflictions(v: unknown): Affliction[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((a) => {
+    if (!isObj(a) || typeof a.name !== 'string' || !a.name.trim()) return [];
+    const out: Affliction = {
+      id:
+        typeof a.id === 'string' && a.id
+          ? a.id
+          : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      name: a.name.trim(),
+      stage: Math.min(20, Math.max(1, Math.trunc(num(a.stage, 1)))),
+    };
+    if (typeof a.dc === 'number' && a.dc > 0) out.dc = Math.trunc(a.dc);
+    if (typeof a.note === 'string' && a.note.trim()) out.note = a.note.trim();
+    return [out];
+  });
+}
+
 function restoreNotes(v: unknown): Note[] {
   if (!Array.isArray(v)) return [];
   const now = new Date().toISOString();
@@ -182,6 +217,10 @@ export function restoreState(data: unknown, c: Character): GameState | null {
   if (overrides) state.itemOverrides = overrides;
   const notes = restoreNotes(data.notes);
   if (notes.length) state.notes = notes;
+  const conditions = restoreConditions(data.conditions);
+  if (conditions.length) state.conditions = conditions;
+  const afflictions = restoreAfflictions(data.afflictions);
+  if (afflictions.length) state.afflictions = afflictions;
   return reconcile(state, c);
 }
 

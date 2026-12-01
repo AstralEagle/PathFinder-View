@@ -6,6 +6,7 @@ import { useTr } from '../../sources/TranslationContext.ts';
 import { useFitHeight } from '../useFitHeight.ts';
 import { SkillDialog } from '../SkillDialog.tsx';
 import { LORE_ACTIONS, SKILL_ACTIONS, type SkillAction } from '../../game/skillActions.ts';
+import { useAdjust } from '../conditionsContext.ts';
 
 const RANK_LETTER: Record<Check['rank'], string> = {
   untrained: '–',
@@ -38,6 +39,7 @@ const capitalize = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 function Row({ row, showEn, onOpen }: { row: SkillRow; showEn: boolean; onOpen: () => void }) {
   const { check } = row;
+  const adj = useAdjust()({ kind: 'skill', ability: check.ability });
   return (
     <li>
       <button
@@ -53,7 +55,12 @@ function Row({ row, showEn, onOpen }: { row: SkillRow; showEn: boolean; onOpen: 
         <span className="rank" title={trCoreOr('ranks', check.rank)}>
           {RANK_LETTER[check.rank]}
         </span>
-        <strong className="skill-total">{signed(check.total)}</strong>
+        <strong
+          className={adj.total < 0 ? 'skill-total malus' : 'skill-total'}
+          title={adj.total < 0 ? 'Modifié par vos états' : undefined}
+        >
+          {signed(check.total + adj.total)}
+        </strong>
       </button>
     </li>
   );

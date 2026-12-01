@@ -22,7 +22,8 @@ export type Pack =
   | 'classes'
   | 'equipment-srd'
   | 'spells-srd'
-  | 'actionspf2e';
+  | 'actionspf2e'
+  | 'conditionitems';
 
 /** Type d'élément affiché dans la fiche : détermine les catégories à interroger, dans l'ordre. */
 export type DetailKind =
@@ -34,7 +35,8 @@ export type DetailKind =
   | 'heritage'
   | 'ancestry'
   | 'background'
-  | 'class';
+  | 'class'
+  | 'condition';
 
 export const PACKS_BY_KIND: Record<DetailKind, Pack[]> = {
   action: ['actionspf2e'],
@@ -46,6 +48,7 @@ export const PACKS_BY_KIND: Record<DetailKind, Pack[]> = {
   ancestry: ['ancestries'],
   background: ['backgrounds'],
   class: ['classes'],
+  condition: ['conditionitems'],
 };
 
 export interface DetailEntry {

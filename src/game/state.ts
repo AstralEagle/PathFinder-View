@@ -4,6 +4,8 @@ import type { NamedAmmo } from './namedAmmo.ts';
 import { reconcileItems, type AddedItem, type ItemOverride } from './items.ts';
 import { reconcileMoney } from './money.ts';
 import type { Note } from './notes.ts';
+import type { ActiveCondition } from '../rules/conditions.ts';
+import type { Affliction } from './conditions.ts';
 
 /** État de jeu modifié en partie. Le build Pathbuilder, lui, reste en lecture seule. */
 export interface GameState {
@@ -31,6 +33,10 @@ export interface GameState {
   itemOverrides?: Record<string, ItemOverride>;
   /** Notes de campagne du joueur. */
   notes?: Note[];
+  /** États actifs (Stupéfié 2, Pris au dépourvu…). */
+  conditions?: ActiveCondition[];
+  /** Afflictions suivies par stade (maladies, poisons…). */
+  afflictions?: Affliction[];
   updatedAt: string;
 }
 

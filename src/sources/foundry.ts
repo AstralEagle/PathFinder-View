@@ -20,7 +20,8 @@ type Folder =
   | 'spells'
   | 'ancestries'
   | 'backgrounds'
-  | 'classes';
+  | 'classes'
+  | 'conditions';
 
 export const FOLDERS_BY_KIND: Record<DetailKind, Folder[]> = {
   action: ['actions'],
@@ -32,6 +33,7 @@ export const FOLDERS_BY_KIND: Record<DetailKind, Folder[]> = {
   ancestry: ['ancestries'],
   background: ['backgrounds'],
   class: ['classes'],
+  condition: ['conditions'],
 };
 
 export interface FoundryItem {

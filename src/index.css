@@ -804,6 +804,191 @@ button.skill:focus-visible {
   opacity: 0.75;
 }
 
+/* --- États : valeurs modifiées --- */
+
+.adjusted {
+  padding: 0 0.2rem;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  border-bottom: 2px dotted currentColor;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.adjusted.malus,
+.malus,
+.skill-total.malus {
+  color: var(--red);
+}
+
+.breakdown .malus dd {
+  color: var(--red);
+}
+
+.breakdown .not-counted {
+  opacity: 0.6;
+}
+
+.breakdown .not-counted dd {
+  text-decoration: line-through;
+}
+
+/* --- États : carte et bandeau --- */
+
+.conditions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.condition {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--parchment-dark);
+}
+
+.condition-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.condition-head > .name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.condition-head .stepper {
+  flex-shrink: 0;
+}
+
+.condition-summary {
+  margin: 0.2rem 0 0.35rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.condition-note,
+.condition-add select,
+.affliction-add input,
+.affliction-fields input,
+.affliction-fields textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.3rem 0.5rem;
+  font: inherit;
+  font-size: 0.9rem;
+  background: #fff;
+  border: 1px solid var(--parchment-dark);
+  border-radius: 6px;
+}
+
+.condition-add,
+.affliction-add {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.condition-add select,
+.affliction-add input:first-child {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+
+.affliction-add input[type='number'] {
+  flex: 0 0 4.5rem;
+  min-height: 44px;
+}
+
+.condition-add .secondary,
+.affliction-add .secondary {
+  flex-shrink: 0;
+}
+
+.condition-add-label {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.condition-add-label + .condition-add,
+.condition-add-label + .affliction-add {
+  margin-top: 0.25rem;
+}
+
+.conditions-list-head {
+  margin-top: 1rem;
+}
+
+.conditions-list-head h4 {
+  margin: 0;
+}
+
+.affliction-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.affliction-fields {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.affliction-fields label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.affliction-fields textarea {
+  resize: vertical;
+}
+
+.conditions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  margin: 0 0 0.6rem;
+  padding: 0.4rem;
+  font: inherit;
+  text-align: center;
+  background: #f5d9d4;
+  border: 1px solid var(--red);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.condition-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.2;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--red);
+  border-radius: 999px;
+}
+
+.condition-chip.affliction {
+  background: #6b4a12;
+}
+
 /* --- Notes de campagne --- */
 
 .note-editor {
@@ -1747,6 +1932,46 @@ body.no-scroll {
   height: 100%;
   background: var(--red);
   transition: width 0.2s;
+}
+
+/* Barre de PV masquée (onglets autres que Combat) : seule la languette reste, en bas à droite. */
+.hp-bar.collapsed {
+  padding: 0 0 env(safe-area-inset-bottom);
+  background: none;
+  border-top: none;
+  box-shadow: none;
+}
+
+.hp-bar.collapsed .hp-handle {
+  border-bottom: 3px solid var(--green);
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 -2px 6px rgb(0 0 0 / 0.15);
+}
+
+/* Languette au-dessus de la barre de PV, à droite : réduire (▾) ou afficher (▴). */
+.hp-handle {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 1.5rem;
+  padding: 0;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--green);
+  background: var(--paper);
+  border: 3px solid var(--green);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  cursor: pointer;
+}
+
+/* La languette déborde au-dessus de la barre : un peu d'espace en plus en bas de page. */
+.app.with-hp-bar {
+  padding-bottom: calc(var(--hp-bar-h, 9.5rem) + 1.75rem);
 }
 
 .hp-input input {

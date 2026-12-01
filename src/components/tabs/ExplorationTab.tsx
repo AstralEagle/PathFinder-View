@@ -1,7 +1,7 @@
 import type { Character } from '../../pathbuilder/model.ts';
 import type { GameState } from '../../game/state.ts';
 import { perception, skill, type Check } from '../../rules/character.ts';
-import { signed, trCoreOr } from '../../i18n/translate.ts';
+import { trCoreOr } from '../../i18n/translate.ts';
 import { useTr } from '../../sources/TranslationContext.ts';
 import {
   initiativeSkill,
@@ -12,6 +12,8 @@ import {
   type ExplorationActivity,
 } from '../../game/exploration.ts';
 import { Name } from '../Name.tsx';
+import { AdjustedValue } from '../AdjustedValue.tsx';
+import { useAdjust } from '../conditionsContext.ts';
 
 interface Props {
   c: Character;
@@ -29,16 +31,29 @@ function checkLabel(key: CheckKey): string {
 
 /** « Médecine +6 », ou « Arcanes +5 · Occultisme +3 » quand plusieurs compétences conviennent. */
 function SkillBonuses({ c, keys }: { c: Character; keys: CheckKey[] }) {
+  const adjust = useAdjust();
   return (
     <span className="explo-skills">
-      {keys.map((k) => (
-        <span key={k} className={checkOf(c, k).proficiency === 0 ? 'untrained' : undefined}>
-          {checkLabel(k)} <strong>{signed(checkOf(c, k).total)}</strong>
-        </span>
-      ))}
+      {keys.map((k) => {
+        const check = checkOf(c, k);
+        return (
+          <span key={k} className={check.proficiency === 0 ? 'untrained' : undefined}>
+            {checkLabel(k)}{' '}
+            <strong>
+              <AdjustedValue
+                label={checkLabel(k)}
+                base={check.total}
+                adjustment={adjust({ kind: targetKind(k), ability: check.ability })}
+              />
+            </strong>
+          </span>
+        );
+      })}
     </span>
   );
 }
+
+const targetKind = (k: CheckKey) => (k === 'perception' ? 'perception' : 'skill');
 
 function ActivityRow({
   c,
@@ -81,6 +96,7 @@ export function ExplorationTab({ c, state, onChange }: Props) {
   const chosen = TRAVEL_ACTIVITIES.find((a) => a.en === state.explorationActivity);
   const initKey = initiativeSkill(chosen?.en);
   const init = checkOf(c, initKey);
+  const adjust = useAdjust();
   const label = (a: ExplorationActivity) => a.fr ?? tr(a.en) ?? a.en;
 
   return (
@@ -102,7 +118,13 @@ export function ExplorationTab({ c, state, onChange }: Props) {
           </select>
         </label>
         <div className="skill-total-big">
-          <strong>{signed(init.total)}</strong>
+          <strong>
+            <AdjustedValue
+              label={`Initiative en ${checkLabel(initKey)}`}
+              base={init.total}
+              adjustment={adjust({ kind: targetKind(initKey), ability: init.ability })}
+            />
+          </strong>
           <span>Initiative en {checkLabel(initKey)}</span>
         </div>
         <p className="legend">

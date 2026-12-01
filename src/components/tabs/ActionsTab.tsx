@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Character, Weapon } from '../../pathbuilder/model.ts';
-import { damageFormula, multipleAttackBonuses, weaponAttack } from '../../rules/character.ts';
+import {
+  damageFormula,
+  multipleAttackBonuses,
+  weaponAbility,
+  weaponAttack,
+} from '../../rules/character.ts';
+import { AdjustedValue } from '../AdjustedValue.tsx';
+import { UNKNOWN_WEAPON_ABILITY, useAdjust } from '../conditionsContext.ts';
 import { extraDamageFr, signed, trCore } from '../../i18n/translate.ts';
 import { weaponName, weaponRunes } from '../../i18n/itemNames.ts';
 import { useTr } from '../../sources/TranslationContext.ts';
@@ -131,8 +138,9 @@ function useWeaponTraits(weapons: Weapon[]): Record<string, string[]> {
 }
 
 /** Frappes avec chaque arme : bonus des 1re / 2e / 3e attaques et dégâts. */
-function Strikes({ weapons }: { weapons: Weapon[] }) {
+function Strikes({ c, weapons }: { c: Character; weapons: Weapon[] }) {
   const tr = useTr();
+  const adjust = useAdjust();
   const traits = useWeaponTraits(weapons);
   if (weapons.length === 0) return null;
 
@@ -156,7 +164,13 @@ function Strikes({ weapons }: { weapons: Weapon[] }) {
                 <div className="strike-line">
                   {a.attack !== null && (
                     <strong className="strike-map" title="1re / 2e / 3e attaque du tour">
-                      {multipleAttackBonuses(a.attack, agile).map(signed).join(' / ')}
+                      <AdjustedValue
+                        label={`Frappe : ${tr(w.name) ?? w.name}`}
+                        base={a.attack}
+                        adjustment={adjust({ kind: 'attack', ability: weaponAbility(c, w) })}
+                        hint={weaponAbility(c, w) === null ? UNKNOWN_WEAPON_ABILITY : undefined}
+                        render={(v) => multipleAttackBonuses(v, agile).map(signed).join(' / ')}
+                      />
                     </strong>
                   )}
                   <span>
@@ -203,7 +217,7 @@ export function ActionsTab({ c }: { c: Character }) {
     <>
       <section className="card">
         <h3>Actions du personnage</h3>
-        <Strikes weapons={c.weapons} />
+        <Strikes c={c} weapons={c.weapons} />
         <Groups status={ownStatus} empty="Aucun don ni capacité n’est une action." />
         <p className="legend">
           ◆ action · ◆◆ / ◆◆◆ activité · ◇ gratuite · ⟲ réaction · ⏱ exploration

@@ -4,6 +4,7 @@ import type { SkillAction } from '../game/skillActions.ts';
 import { signed, trCoreOr } from '../i18n/translate.ts';
 import { Modal } from './Modal.tsx';
 import { Name } from './Name.tsx';
+import { useAdjust } from './conditionsContext.ts';
 
 interface Props {
   c: Character;
@@ -18,13 +19,15 @@ interface Props {
 export function SkillDialog({ c, title, en, check, actions, onClose }: Props) {
   const b = checkBreakdown(c, check);
   const trained = check.proficiency > 0;
+  const adj = useAdjust()({ kind: 'skill', ability: check.ability });
+  const total = b.total + adj.total;
 
   return (
     <Modal title={title} onClose={onClose}>
       <p className="detail-en">{en}</p>
 
       <div className="skill-total-big">
-        <strong>{signed(b.total)}</strong>
+        <strong className={adj.total < 0 ? 'malus' : undefined}>{signed(total)}</strong>
         <span>{trCoreOr('ranks', check.rank)}</span>
       </div>
 
@@ -52,9 +55,19 @@ export function SkillDialog({ c, title, en, check, actions, onClose }: Props) {
             <dd>{signed(b.other)}</dd>
           </div>
         )}
+        {adj.reasons.map((r, i) => (
+          <div key={i} className={r.counted ? 'malus' : 'not-counted'}>
+            <dt>
+              {r.def.valued ? `${r.def.fr} ${r.value}` : r.def.fr}
+              {r.via && <span className="muted"> (via {r.via.fr})</span>}
+              {!r.counted && <span className="muted"> · non cumulé</span>}
+            </dt>
+            <dd>−{r.amount}</dd>
+          </div>
+        ))}
         <div className="breakdown-total">
           <dt>Total</dt>
-          <dd>{signed(b.total)}</dd>
+          <dd>{signed(total)}</dd>
         </div>
       </dl>
       <p className="legend">

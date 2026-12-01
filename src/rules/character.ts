@@ -172,6 +172,26 @@ export function weaponAttack(w: Weapon): Attack {
 }
 
 /**
+ * Caractéristique d'une Frappe, déduite du bonus calculé par Pathbuilder
+ * (bonus − rune de puissance − maîtrise ≈ modificateur de Force ou de Dextérité).
+ * Le reste peut contenir d'autres bonus positifs (maîtrise de classe plus haute, objet…) :
+ * on garde la caractéristique la plus proche sans la dépasser.
+ * Null si l'on ne peut pas trancher (For et Dex égales, ou aucune ne convient).
+ */
+export function weaponAbility(c: Character, w: Weapon): 'str' | 'dex' | null {
+  if (w.attack === null) return null;
+  const rest = w.attack - w.potency - proficiencyBonus(prof(c, w.prof), c.level);
+  const gap = (a: 'str' | 'dex') => {
+    const d = rest - mod(c, a);
+    return d >= 0 ? d : Number.POSITIVE_INFINITY;
+  };
+  const str = gap('str');
+  const dex = gap('dex');
+  if (str === dex) return null;
+  return str < dex ? 'str' : 'dex';
+}
+
+/**
  * Bonus des 1re, 2e et 3e attaques du tour (pénalité d'attaques multiples) :
  * −5 / −10, ou −4 / −8 pour une arme agile.
  */
